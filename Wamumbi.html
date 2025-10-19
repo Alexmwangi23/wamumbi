@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <h1>WAMUMBI STORES</h1>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gadget Store - Laptops & Mobile Phones</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        nav { background: #333; color: blue; padding: 10px; text-align: center; }
+        nav a { color: white; margin: 0 15px; text-decoration: none; }
+        nav a:hover { text-decoration: underline; }
+        header { text-align: center; background: #333; color: white; padding: 20px; }
+        .category { margin: 20px 0; padding: 20px; }
+        .category h2 { color: #333; }
+        .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+        .product { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+        .product img { width: 100%; height: 150px; object-fit: cover; border-radius: 5px; }
+        .product h3 { margin: 10px 0; font-size: 1.1em; }
+        .product p { color: #666; font-size: 0.9em; }
+        .price { font-size: 1.2em; color: #28a745; font-weight: bold; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        #cart { position: fixed; top: 20px; right: 20px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: none; max-width: 300px; max-height: 80vh; overflow-y: auto; z-index: 100; }
+        #cart h3 { margin-top: 0; }
+        .cart-item { display: flex; justify-content: space-between; margin: 10px 0; font-size: 0.9em; }
+        #checkout, #about-modal, #contact-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 1000; max-width: 400px; }
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; }
+        form { display: flex; flex-direction: column; }
+        input, select, textarea { margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        #delivery-info { margin: 10px 0; padding: 10px; background: #e9ecef; border-radius: 4px; font-size: 0.9em; }
+        #order-confirmation { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 1000; text-align: center; max-width: 400px; }
+        #mpesa-prompt { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+        .modal-close { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; float: right; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#laptops">Laptops</a>
+        <a href="#phones">Phones</a>
+        <a href="#" onclick="showAbout()">About Us</a>
+        <a href="#" onclick="showContact()">Contact Us</a>
+    </nav>
+    <header id="home">
+        <p>Laptops & Mobile Phones | Pay with M-Pesa | Taxi Delivery Available</p>
+    </header>
+
+    <div class="category" id="laptops">
+        <h2>Laptops (40 Models)</h2>
+        <div class="products" id="laptop-products"></div>
+    </div>
+
+    <div class="category" id="phones">
+        <h2>Mobile Phones (40 Models)</h2>
+        <div class="products" id="phone-products"></div>
+    </div>
+
+    <div id="cart">
+        <h3>Shopping Cart</h3>
+        <button class="modal-close" onclick="closeCart()">X</button>
+        <div id="cart-items"></div>
+        <p id="subtotal">Subtotal: KSh 0</p>
+        <button onclick="checkout()">Checkout</button>
+    </div>
+
+    <button onclick="toggleCart()" style="position: fixed; top: 70px; right: 20px; background: #28a745; color: white; border: none; padding: 10px; border-radius: 5px; z-index: 99;">Cart (<span id="cart-count">0</span>)</button>
+
+    <div id="checkout">
+        <h3>Checkout</h3>
+        <button class="modal-close" onclick="closeCheckout()">X</button>
+        <form id="checkout-form">
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="tel" id="phone" placeholder="Phone Number (e.g., 2547)" required>
+            <input type="email" id="email" placeholder="Email" required>
+            <input type="text" id="address" placeholder="Delivery Address" required>
+            <div id="delivery-info">
+                <strong>Delivery Method:</strong> Taxi Delivery (Estimated 1-2 hours within city limits)
+            </div>
+            <button type="button" onclick="payWithMpesa()">Pay with M-Pesa</button>
+        </form>
+    </div>
+
+    <div id="about-modal">
+        <h3>About Us</h3>
+        <button class="modal-close" onclick="closeAbout()">X</button>
+        <p>We are a leading online retailer specializing in premium laptops and mobile phones. Committed to quality and customer satisfaction since 2020.Core Products
+
+Mobile Phones: Smartphones from various brands (Apple, Samsung, Xiaomi, Huawei, etc.), ranging from budget to flagship models
+Laptops: Various brands and specifications (Dell, HP, Lenovo, Apple MacBooks, Asus, etc.) for different user needs - students, professionals, gamers
+Accessories: Phone cases, screen protectors, chargers, headphones, laptop bags, mice, keyboards
+
+Business Operations
+
+Sales Model: Direct retail sales, installment payment plans, trade-in programs
+Customer Service: Product demonstrations, technical specifications guidance, after-sales support
+Warranty & Repairs: Often includes warranty services and repair services for devices
+
+Revenue Streams
+
+New device sales (primary income)
+Accessories and add-ons
+Extended warranties and insurance plans
+Trade-in programs
+Phone unlocking and repair services
+
+Target Market
+
+Students and young professionals
+Business customers
+General consumers upgrading devices
+Tech enthusiasts</p>
+    </div>
+
+    <div id="contact-modal">
+        <h3>Contact Us</h3>
+        <button class="modal-close" onclick="closeContact()">X</button>
+        <form>
+            <input type="text" placeholder="Your Name" required>
+            <input type="email" placeholder="Your Email" required>
+            <textarea placeholder="Your Message" rows="5" required></textarea>
+            <button type="submit">Send Message</button>
+        </form>
+    </div>
+
+    <div id="overlay" onclick="closeModals()"></div>
+
+    <div id="mpesa-prompt">
+        <h4>M-Pesa Payment Prompt</h4>
+        <p>Enter your M-Pesa PIN on your phone to complete the payment.</p>
+        <p id="mock-status">Simulating STK Push...</p>
+        <button onclick="closeMpesaPrompt()">Close</button>
+    </div>
+
+    <div id="order-confirmation">
+        <h3>Order Placed Successfully!</h3>
+        <p id="order-details"></p>
+        <p>Your order will be delivered by taxi within 1-2 hours. Track your order via email.</p>
+        <button onclick="closeOrderConfirmation()">OK</button>
+    </div>
+
+    <script>
+        // Laptops data with real images
+        const laptops = [
+            // HP (10)
+            { id: 'L1', name: 'HP EliteBook X G1i 2025', price: 120000, image: 'https://www.hp.com/content/dam/sites/garage-press/press/press-releases/2025/ces-2025/future-of-work/HP%20EliteBook%20X%20G1i.png', desc: 'Intel Core Ultra, 16GB RAM, 512GB SSD' },
+            { id: 'L2', name: 'HP Pavilion 17 2025', price: 65000, image: 'https://m.media-amazon.com/images/I/61m1rzMMu1L._UF894,1000_QL80_.jpg', desc: 'i7, 32GB RAM, 1TB SSD' },
+            { id: 'L3', name: 'HP EliteBook X Ultra G1i 2025', price: 140000, image: 'https://www.hp.com/content/dam/sites/garage-press/press/press-kits/2025/ces-2025/OPK_Thumb_Elitebook%20X%20Ultra%20G1i.png', desc: 'AI-Powered, 32GB RAM, 1TB SSD' },
+            { id: 'L4', name: 'HP Pavilion Touch 17 2025', price: 70000, image: 'https://m.media-amazon.com/images/I/61HoTKt-1-L._UF894,1000_QL80_.jpg', desc: 'i7, 32GB RAM, 1TB SSD, Touchscreen' },
+            { id: 'L5', name: 'HP ZBook Ultra 14 G1a 2025', price: 150000, image: 'https://www.hp.com/content/dam/sites/garage-press/press/press-releases/2025/ces-2025/future-of-work/HP%20ZBook%20Ultra%2014-inch%20G1a.png', desc: 'Professional Workstation, 64GB RAM' },
+            { id: 'L6', name: 'HP OmniBook Ultra Flip 14 2025', price: 110000, image: 'https://www.cnet.com/a/img/resize/78f61ab187ee9d8b92fd1f2dfcafdfd0903ad928/hub/2025/04/16/31b524f7-0611-4d38-a34a-f3f88865b120/hp-omnibook-ultra-flip-14-overview.jpg?auto=webp&fit=crop&height=900&width=1200', desc: '2-in-1, Intel Core Ultra' },
+            { id: 'L7', name: 'HP Desktop Revamp 2025', price: 80000, image: 'https://www.zdnet.com/a/img/resize/c7217adb15c8791a9070189cd20d3402a2b896cb/2025/01/06/8a629fbd-721e-4e4f-b814-537ff4175696/hp-revamps-it-desktops-and-shows-off-three-next-gen-laptops-at-ces-2025.jpg?auto=webp&fit=crop&height=675&width=1200', desc: 'Next-Gen Laptop, 16GB RAM' },
+            { id: 'L8', name: 'HP EliteBooks AI 2025', price: 130000, image: 'https://i.pcmag.com/imagery/articles/06VqBw0XTcsHXFvNfImMXZt-3.fit_lim.size_1050x.jpg', desc: 'AI Pros, 32GB RAM, 1TB SSD' },
+            { id: 'L9', name: 'HP Pavilion 15 Touch 2025', price: 60000, image: 'https://m.media-amazon.com/images/I/81SJafqAuIL.jpg', desc: 'i3, 32GB RAM, 1TB SSD, Touch' },
+            { id: 'L10', name: 'HP 2025 Premium 17', price: 55000, image: 'https://cdn.mos.cms.futurecdn.net/pyL3b8cis5dcmUvgbe9ygV.jpg', desc: 'i5, 8GB RAM, 256GB SSD' },
+            // Acer (10)
+            { id: 'L11', name: 'Acer Aspire Vero 16 2025', price: 90000, image: 'https://cdn.uc.assets.prezly.com/5b79cc3a-6778-4bc7-a620-346a387dc95d/-/format/auto/aspire-vero_16-03.jpg', desc: 'Intel Core Ultra, Sustainable Design' },
+            { id: 'L12', name: 'Acer Aspire 15 i9 2025', price: 110000, image: 'https://m.media-amazon.com/images/I/61qldGq1ygL._UF894,1000_QL80_.jpg', desc: 'i9, 16GB RAM, 1TB SSD' },
+            { id: 'L13', name: 'Acer Swift Go 16 2025', price: 95000, image: 'https://cdn.uc.assets.prezly.com/cc1e3f98-2fc8-4410-8dde-76f813c9691c/Swift-Go-16-02.jpg', desc: 'Intel Core Ultra 200H' },
+            { id: 'L14', name: 'Acer Aspire Vero Oyster 16 2025', price: 100000, image: 'https://helios-i.mashable.com/imagery/articles/04mAjmvMsSO0NjoQkS1nAfG/hero-image.fill.size_1248x702.v1736217320.png', desc: 'Eco-Friendly, Oyster Shells' },
+            { id: 'L15', name: 'Acer Swift Go 16 Ultra 2025', price: 85000, image: 'https://cdn.uc.assets.prezly.com/65804105-c8be-4ceb-8488-a9bfa97ed0f9/Swift-Go-16-04.jpg', desc: 'High Performance, 16GB RAM' },
+            { id: 'L16', name: 'Acer Swift Go 14 2025', price: 75000, image: 'https://cdn.uc.assets.prezly.com/fa124038-aa39-43cf-aad1-6b22b6e809fc/Swift-Go-14-01.jpg', desc: 'Portable, Intel Core Ultra' },
+            { id: 'L17', name: 'Acer Aspire 5 i5 2025', price: 65000, image: 'https://m.media-amazon.com/images/I/51ugHh4tQIL._UF894,1000_QL80_.jpg', desc: 'i5, 8GB RAM, 2TB SSD' },
+            { id: 'L18', name: 'Acer Aspire 14 AI 2025', price: 70000, image: 'https://cdn.pokde.net/wp-content/uploads/2025/01/xc-Aspire-14-AI_1.jpg', desc: 'AI Features, 16GB RAM' },
+            { id: 'L19', name: 'Acer Extensa 15 Ryzen 2025', price: 45000, image: 'http://www.networkhardwares.com/cdn/shop/products/1077256943.jpg?v=1704621182', desc: 'Ryzen 5, 8GB RAM, 512GB SSD' },
+            { id: 'L20', name: 'Acer Predator Red Dot 2025', price: 120000, image: 'https://cdn.uc.assets.prezly.com/8f02d775-a7a3-4813-a769-34cc598801b9/Acer%2BPredator-1920x1080-RedDot.jpg', desc: 'Gaming Laptop, High-End Specs' },
+            // Dell (10)
+            { id: 'L21', name: 'Dell Pro Rebrand 2025', price: 80000, image: 'https://cdn.mos.cms.futurecdn.net/sx9LKTFKFsx6SiDUCJ9jTS.jpg', desc: 'New Lineup, Intel Core i5' },
+            { id: 'L22', name: 'Dell Inspiron 15 Ryzen 2025', price: 60000, image: 'https://m.media-amazon.com/images/I/81jm9R-jiNL._UF894,1000_QL80_.jpg', desc: 'Ryzen 7, 32GB RAM, 2TB SSD' },
+            { id: 'L23', name: 'Dell CES 2025 AI PC', price: 110000, image: 'https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/page/campaign/ces-2025/fy25-ces-lp-dell-pro-1200x675.psd?fmt=png-alpha&wid=1200&hei=675', desc: 'AI Features, 24GB RAM' },
+            { id: 'L24', name: 'Dell Inspiron Decode 2025', price: 70000, image: 'https://i.pcmag.com/imagery/articles/05PGrMuhpMENpX8Hcfhfv7r-2..v1736967178.jpg', desc: 'Rebranded, 16GB RAM' },
+            { id: 'L25', name: 'Dell Inspiron 14 Core 7 2025', price: 90000, image: 'https://m.media-amazon.com/images/I/711YNqO+O2L.jpg', desc: 'Core 7, 24GB DDR5, 2TB SSD' },
+            { id: 'L26', name: 'Dell Inspiron 14 2.2K 2025', price: 85000, image: 'https://m.media-amazon.com/images/I/51bDRgL+i5L.jpg', desc: '10-Core, 24GB RAM' },
+            { id: 'L27', name: 'Dell Inspiron 15 Black 2025', price: 55000, image: 'https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/inspiron-notebooks/15-3530-intel/media-gallery/black/notebook-inspiron-15-3530-nt-plastic-black-gallery-2.psd?fmt=pjpg&pscan=auto&scl=1&wid=4535&hei=3009&qlt=100,1&resMode=sharp2&size=4535,3009&chrss=full&imwidth=5000', desc: '15.6" FHD, Intel Core i5' },
+            { id: 'L28', name: 'Dell XPS Rebrand 2025', price: 130000, image: 'https://s.yimg.com/ny/api/res/1.2/L28VnOCRukDMPzD66xJvTg--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTU0MA--/https://media.zenfs.com/en/pc_mag_263/8dd8f04c0ec84423bc66b36be8433ce3', desc: 'Premium, 32GB RAM' },
+            { id: 'L29', name: 'Dell Inspiron 15 Hero 2025', price: 65000, image: 'https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/inspiron-notebooks/15-3530-intel/pdp/inspiron-laptop-15-3530-intel-pdp-hero.psd?fmt=png-alpha&wid=570&hei=400&fit=constrain%2C1&qlt=90', desc: 'Everyday Use, 8GB RAM' },
+            { id: 'L30', name: 'Dell Laptop Lineup 2025', price: 75000, image: 'https://i.rtings.com/assets/pages/1qoLXAlC/dell-laptop-lineup-20240620-medium.jpg?format=auto', desc: 'Variety Models, Intel Core' },
+            // Lenovo (10)
+            { id: 'L31', name: 'Lenovo ThinkPad X9 14 2025', price: 110000, image: 'https://news.lenovo.com/wp-content/uploads/2025/01/05_ThinkPad_x9_14_x9_14_using_accessories-e1736184374884-1024x579.png', desc: 'AI-Powered, 24GB RAM' },
+            { id: 'L32', name: 'Lenovo ThinkPad 16 WUXGA 2025', price: 95000, image: 'https://m.media-amazon.com/images/I/51bWKqqgdpL._UF894,1000_QL80_.jpg', desc: 'Ultra 5, 24GB DDR5, 1TB SSD' },
+            { id: 'L33', name: 'Lenovo ThinkPad MWC 2025', price: 120000, image: 'https://news.lenovo.com/wp-content/uploads/2025/02/7-scaled.jpg', desc: 'Business Computing, High-End' },
+            { id: 'L34', name: 'Lenovo ThinkPad X9 Side 2025', price: 105000, image: 'https://news.lenovo.com/wp-content/uploads/2025/01/04_ThinkPad_x9_14_side_by_side_of_14_and_15-e1736184298312.png', desc: '14 & 15 inch, Intel Core' },
+            { id: 'L35', name: 'Lenovo ThinkPad AI 2025', price: 85000, image: 'https://news.lenovo.com/wp-content/uploads/2025/02/6-1-1024x683.jpg', desc: 'AI Solutions, 16GB RAM' },
+            { id: 'L36', name: 'Lenovo ThinkPad ESG 2025', price: 90000, image: 'https://news.lenovo.com/wp-content/uploads/2025/01/07_ThinkPad_x9_14_ESG_attributes-e1736183811682-1024x658.png', desc: 'Sustainable, 32GB RAM' },
+            { id: 'L37', name: 'Lenovo ThinkPad Gen 6 2025', price: 70000, image: 'https://news.lenovo.com/wp-content/uploads/2025/02/2-1024x683.jpg', desc: 'WLAN RGB Camera, AMD' },
+            { id: 'L38', name: 'Lenovo ThinkPad X13 Gen 6 2025', price: 80000, image: 'https://news.lenovo.com/wp-content/uploads/2025/02/04_ThinkPad_x13_Gen_6_WLANRGBCameraAMD_Hero_front_facing_left-e1740772651470-1024x636.png', desc: 'Lightweight, Intel Core' },
+            { id: 'L39', name: 'Lenovo ThinkPad X9 Front 2025', price: 115000, image: 'https://news.lenovo.com/wp-content/uploads/2025/01/05_ThinkPad_x9_14_Front_facing_right-4-3.png', desc: 'Bold Innovation' },
+            { id: 'L40', name: 'Lenovo ThinkPad X13 2025', price: 95000, image: 'https://i.pcmag.com/imagery/articles/05b0A04MiYKkH7jDiaDR9ic-1..v1740769168.jpg', desc: 'Hyper-Light, High Power' }
+        ];
+
+        // Phones data with real images
+        const phones = [
+            // Samsung (10)
+            { id: 'P1', name: 'Samsung Galaxy S25 Ultra 2025', price: 150000, image: 'https://www.cnet.com/a/img/resize/3327a432adbf436fc90d41c053d99cae9e503dbe/hub/2023/07/05/ffb5dc55-6884-4bb7-b9e1-6c14fe3d841c/samsungs.jpg?auto=webp&fit=crop&height=900&width=1200', desc: 'Flagship, 12GB RAM, 256GB Storage' },
+            { id: 'P2', name: 'Samsung Galaxy Z Fold 6 2025', price: 200000, image: 'https://cdn.mos.cms.futurecdn.net/TXRyXNc3FuchdgTMqrwux4.jpg', desc: 'Foldable, 16GB RAM' },
+            { id: 'P3', name: 'Samsung Galaxy Z Flip 6 2025', price: 120000, image: 'https://vader-prod.s3.amazonaws.com/1738252498-samsung-galaxy-z-fold-6-006-679ba0c7c43be.jpg', desc: 'Compact Foldable' },
+            { id: 'P4', name: 'Samsung Galaxy S24 FE 2025', price: 80000, image: 'https://vader-prod.s3.amazonaws.com/1738252275-galaxy-s24-fe-001-679b9fd18c58a.jpg', desc: 'Fan Edition, 8GB RAM' },
+            { id: 'P5', name: 'Samsung Galaxy S25 2025', price: 100000, image: 'https://i.insider.com/6791336d10c98eace913742f?width=1200&format=jpeg', desc: 'Latest S Series' },
+            { id: 'P6', name: 'Samsung Galaxy S24 Series 2025', price: 95000, image: 'https://www.androidauthority.com/wp-content/uploads/2024/01/Samsung-Galaxy-S24-series-backs-standing.jpg', desc: 'Triple Camera Setup' },
+            { id: 'P7', name: 'Samsung Galaxy Z Fold6 Flip6 2025', price: 180000, image: 'https://media.wired.com/photos/67f84bc7522d1f6524712557/master/w_1600%2Cc_limit/Samsung-Galaxy-Z-Fold6-and-Flip6-Side-By-Side-Reviewer-Photo-SOURCE-Julian-Chokkattu.jpg', desc: 'Dual Devices' },
+            { id: 'P8', name: 'Samsung Galaxy S25 Series 2025', price: 110000, image: 'https://www.cnet.com/a/img/resize/ed072c0d593c65b19fa35f85872fd2e7f3b3ffc8/hub/2025/01/22/93ca05dd-7f03-45e9-8fa1-72be6b203a5e/p1013321.jpg?auto=webp&width=327', desc: 'New Lineup' },
+            { id: 'P9', name: 'Samsung Galaxy S25 Ultra 2025', price: 160000, image: 'https://images.samsung.com/is/image/samsung/assets/uk/2501/local/mobile-phone-buying-guide/introducing-samsung-galaxy-s25/S25Ultra_420x300.png?$420_300_PNG$', desc: 'Premium Model' },
+            { id: 'P10', name: 'Samsung Galaxy Z Fold7 Flip7 2025', price: 190000, image: 'https://www.lifewire.com/thmb/Hy89Wk23gOJPEANx89-yNBs-OaA=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/galaxy-z-fold-7-flip-7-36af59aaf3b9416a81abc2b1d0ccf722.jpg', desc: 'Future Foldables' },
+            // Apple (10)
+            { id: 'P11', name: 'iPhone 17 Pro Max 2025', price: 140000, image: 'https://www.intego.com/mac-security-blog/wp-content/uploads/2024/09/iphone-2025-hero.png', desc: 'A19 Pro Chip, 48MP Camera' },
+            { id: 'P12', name: 'iPhone 17 Pro 2025', price: 130000, image: 'https://www.cnet.com/a/img/resize/440a8df6a72785a739c239e59ac0fd6b89fa05dd/hub/2025/09/09/83f41853-6bfb-4d6d-a9d3-bee31e7652e0/screenshot-2025-09-09-at-2-11-16pm.png?auto=webp&fit=crop&height=675&width=1200', desc: 'Titanium Design' },
+            { id: 'P13', name: 'iPhone 17 2025', price: 100000, image: 'https://i.ytimg.com/vi/iwkra8wOYrg/maxresdefault.jpg', desc: 'Dynamic Island, A18 Chip' },
+            { id: 'P14', name: 'iPhone 17 Air 2025', price: 110000, image: 'https://www.cultofmac.com/wp-content/uploads/2024/09/Apple-iPhone-16-finish-1440x960@2x-1.jpg', desc: 'Ultra-Thin Model' },
+            { id: 'P15', name: 'iPhone 17 Color Lineup 2025', price: 95000, image: 'https://www.apple.com/newsroom/images/2025/09/apple-debuts-iphone-17/article/Apple-iPhone-17-color-lineup-250909_big.jpg.large.jpg', desc: 'Variety Colors' },
+            { id: 'P16', name: 'iPhone 17 Upcoming 2025', price: 120000, image: 'https://i.ytimg.com/vi/KYBmSlAy62c/maxresdefault.jpg', desc: 'Life-Changing Features' },
+            { id: 'P17', name: 'iPhone 17 Pro 2025', price: 135000, image: 'https://www.lifewire.com/thmb/s0B4T9c6-tjwNej2a59W8XjG9Rc=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/iphone-17-pro-d7ae6571d5b147ab8312e83b4d30a5a9.jpg', desc: 'Advanced Camera' },
+            { id: 'P18', name: 'iPhone 14 Color Lineup 2025', price: 85000, image: 'https://cdn.cultofmac.com/wp-content/uploads/2023/03/Apple-iPhone-14-color-lineup-230307_big.jpg.large_2x.jpg', desc: 'Classic Design' },
+            { id: 'P19', name: 'iPhone Buyers Guide 2025', price: 90000, image: 'https://i.ytimg.com/vi/iwkra8wOYrg/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLD0OzDXHyq91sjxWuPOQpzMHtB0_Q', desc: 'SE to Pro Max' },
+            { id: 'P20', name: 'iPhone 17 Lineup 2025', price: 105000, image: 'https://www.apple.com/newsroom/images/2025/09/get-ready-to-discover-the-next-generation-of-iphone-apple-watch-and-airpods/tile/Apple-September-2025-new-product-lineups-lp.jpg.landing-big_2x.jpg', desc: 'Next Gen Features' },
+            // Google Pixel (10)
+            { id: 'P21', name: 'Google Pixel 10 Pro Fold 2025', price: 160000, image: 'https://i.insider.com/6808f5a8a466d2b74ab3e87f?width=1200&format=jpeg', desc: 'Foldable, Tensor G5' },
+            { id: 'P22', name: 'Google Pixel 10 2025', price: 90000, image: 'https://www.cnet.com/a/img/resize/8ce1bbffc6e3ba4ff281d9814cad8cf72cf6c220/hub/2025/07/21/7ad7ce5f-aa71-4723-b470-b9ff5c7ae6af/screenshot-2025-07-21-151400.png?auto=webp&fit=crop&height=675&width=1200', desc: 'AI Features' },
+            { id: 'P23', name: 'Google Pixel 10 Ultimate 2025', price: 110000, image: 'https://i.ytimg.com/vi/xRnI7eEcVUs/maxresdefault.jpg', desc: 'Top Model' },
+            { id: 'P24', name: 'Google Pixel 10 Series 2025', price: 85000, image: 'https://specials-images.forbesimg.com/imageserve/68a6151033115f0436126260/960x0.jpg', desc: 'New Lineup' },
+            { id: 'P25', name: 'Google Pixel 10 Collection 2025', price: 95000, image: 'https://storage.googleapis.com/gweb-uniblog-publish-prod/images/MBG25_Collection_SS.max-1440x810.png', desc: 'Variety Colors' },
+            { id: 'P26', name: 'Google Pixel 10 Pro Fold 2025', price: 170000, image: 'https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Pixel10ProFold_Announce_YT_Thu.max-1200x676.format-webp.webp', desc: 'Advanced Fold' },
+            { id: 'P27', name: 'Google Pixel 9 Pro Series 2025', price: 100000, image: 'https://www.notebookcheck.net/fileadmin/Notebooks/News/_nc4/Pixel-9-Pro-series.jpg', desc: 'Pro Models' },
+            { id: 'P28', name: 'Google Pixel Best 2025', price: 80000, image: 'https://i.insider.com/67d9a4afb8b41a9673fafb46?width=1200&format=jpeg', desc: 'Flagship' },
+            { id: 'P29', name: 'Google Pixel New Best 2025', price: 105000, image: 'https://static0.anpoimages.com/wordpress/wp-content/uploads/2024/09/newbestgoogleimage.jpg', desc: 'Updated Line' },
+            { id: 'P30', name: 'Google Pixel 10 Hero 2025', price: 120000, image: 'https://storage.googleapis.com/gweb-uniblog-publish-prod/images/MBG25_Collection_Hero_KjuY00p.max-2880x900.format-webp.webp', desc: 'Premium Collection' },
+            // OnePlus (10)
+            { id: 'P31', name: 'OnePlus 13 2025', price: 95000, image: 'https://cdn.mos.cms.futurecdn.net/4oUJPn4xeZqzT5cyCir3FV-2000-80.jpg', desc: 'Flagship, 16GB RAM' },
+            { id: 'P32', name: 'OnePlus Nord 4 2025', price: 60000, image: 'https://cdn.mos.cms.futurecdn.net/v2/t:49,l:57,cw:491,ch:491,q:80/V5KR25ne2PW7xs5eypP4TE.jpg', desc: 'Mid-Range, 12GB RAM' },
+            { id: 'P33', name: 'OnePlus Open 2025', price: 150000, image: 'https://cdn.mos.cms.futurecdn.net/WtYjA3g6oeygA72Ca6Lynk.jpg', desc: 'Foldable' },
+            { id: 'P34', name: 'OnePlus 13 Upgrade 2025', price: 100000, image: 'https://www.hindustantimes.com/ht-img/img/2024/12/12/550x309/13_1_1731559703790_1733993760817.PNG', desc: 'Big Upgrades' },
+            { id: 'P35', name: 'OnePlus Best 2025', price: 85000, image: 'https://www.trustedreviews.com/wp-content/uploads/sites/7/2025/01/Best-OnePlus-Phones-820x461.jpg', desc: 'Top Handsets' },
+            { id: 'P36', name: 'OnePlus 12T 2025', price: 70000, image: 'https://cdn.mos.cms.futurecdn.net/v2/t:95,l:0,cw:400,ch:400,q:80/qWTGTT7VWDaHPpg4HAwtVP.jpg', desc: 'High Performance' },
+            { id: 'P37', name: 'OnePlus 13 Series 2025', price: 105000, image: 'https://www.techadvisor.com/wp-content/uploads/2025/03/Best-OnePlus-phone-2025.png', desc: 'Latest Models' },
+            { id: 'P38', name: 'OnePlus 12R 2025', price: 65000, image: 'https://m.media-amazon.com/images/I/41az4bFI0YL._SL500_.jpg', desc: 'Budget Flagship' },
+            { id: 'P39', name: 'OnePlus Nord CE 2025', price: 50000, image: 'https://cdn.mos.cms.futurecdn.net/v2/t:0,l:437,cw:1125,ch:1125,q:80,w:1125/4oUJPn4xeZqzT5cyCir3FV.jpg', desc: 'Entry-Level' },
+            { id: 'P40', name: 'OnePlus New 2025', price: 90000, image: 'https://i.pcmag.com/imagery/articles/010CYyXN5hlcWtAJGMeK5R0-2.fit_lim.size_1050x.png', desc: 'Savings Deal' }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+        function renderProducts(products, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = products.map(product => `
+                <div class="product">
+                    <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/300x200?text=${product.name}'">
+                    <h3>${product.name}</h3>
+                    <p>${product.desc}</p>
+                    <p class="price">KSh ${product.price.toLocaleString()}</p>
+                    <button onclick="addToCart('${product.id}')">Add to Cart</button>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            let product;
+            const laptop = laptops.find(l => l.id === id);
+            if (laptop) product = laptop;
+            const phone = phones.find(p => p.id === id);
+            if (phone) product = phone;
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+            alert(`${product.name} added to cart!`);
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const itemsDiv = document.getElementById('cart-items');
+            itemsDiv.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <span>${item.name} x${item.quantity}</span>
+                    <span>KSh ${(item.price * item.quantity).toLocaleString()}</span>
+                </div>
+            `).join('');
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('subtotal').textContent = `Subtotal: KSh ${subtotal.toLocaleString()}`;
+        }
+
+        function toggleCart() {
+            const cartEl = document.getElementById('cart');
+            cartEl.style.display = cartEl.style.display === 'none' ? 'block' : 'none';
+            updateCartUI();
+        }
+
+        function closeCart() {
+            document.getElementById('cart').style.display = 'none';
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Cart is empty!');
+                return;
+            }
+            document.getElementById('checkout').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function showAbout() {
+            document.getElementById('about-modal').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closeAbout() {
+            document.getElementById('about-modal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function showContact() {
+            document.getElementById('contact-modal').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closeContact() {
+            document.getElementById('contact-modal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function closeModals() {
+            closeAbout();
+            closeContact();
+            closeCheckout();
+        }
+
+        function payWithMpesa() {
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const address = document.getElementById('address').value;
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            if (!name || !phone || !email || !address) {
+                alert('Please fill all fields.');
+                return;
+            }
+            if (!phone.match(/^2547\d{8}$/)) {
+                alert('Please enter a valid Kenyan phone number (e.g., 254707896953)');
+                return;
+            }
+
+            showMpesaPrompt(phone, subtotal, name, email, address);
+        }
+
+        function showMpesaPrompt(phone, amount, name, email, address) {
+            document.getElementById('mpesa-prompt').style.display = 'block';
+            document.getElementById('mock-status').textContent = `Sending STK Push to ${phone} for KSh ${amount.toLocaleString()}...`;
+            setTimeout(() => {
+                const orderId = 'ORD' + Date.now();
+                const order = {
+                    id: orderId,
+                    customer: { name, phone, email, address },
+                    items: [...cart],
+                    total: amount,
+                    delivery: 'Taxi Delivery (Estimated 1-2 hours within city)',
+                    status: 'Placed',
+                    date: new Date().toISOString()
+                };
+                orders.push(order);
+                localStorage.setItem('orders', JSON.stringify(orders));
+
+                document.getElementById('mpesa-prompt').style.display = 'none';
+                showOrderConfirmation(order);
+                cart = [];
+                localStorage.removeItem('cart');
+                updateCartUI();
+            }, 2000);
+        }
+
+        function showOrderConfirmation(order) {
+            let itemsHtml = order.items.map(item => `${item.name} x${item.quantity} - KSh ${(item.price * item.quantity).toLocaleString()}`).join('<br>');
+            document.getElementById('order-details').innerHTML = `
+                <strong>Order #${order.id}</strong><br>
+                Total: KSh ${order.total.toLocaleString()}<br>
+                Items:<br>${itemsHtml}
+            `;
+            document.getElementById('order-confirmation').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closeOrderConfirmation() {
+            document.getElementById('order-confirmation').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function closeMpesaPrompt() {
+            document.getElementById('mpesa-prompt').style.display = 'none';
+        }
+
+        // Contact form submit (mock)
+        document.getElementById('contact-modal').querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Message sent! We will contact you soon.');
+            closeContact();
+        });
+
+        // Initialize
+        renderProducts(laptops, 'laptop-products');
+        renderProducts(phones, 'phone-products');
+        updateCartUI();
+    </script>
+</body>
+</html>
